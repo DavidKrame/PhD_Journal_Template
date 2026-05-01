@@ -1,0 +1,173 @@
+% ============================================================
+%  MONTH TEMPLATE  —  _MonthTemplate.tex
+%  ============================================================
+%  HOW TO USE
+%  ----------
+%  1. Copy this file: cp _MonthTemplate.tex MonthYYYY.tex
+%  2. Fill in the \part heading, the overview, and then one
+%     \section per topic/paper/experiment you work on.
+%  3. Never leave a section empty — even a one-line status note
+%     is better than blank space.
+%
+%  SECTION GUIDE
+%  -------------
+%  \section{\uline{Topic Title}}   ← underline signals "main entry"
+%      prose / maths / figures
+%  \subsection*{...}               ← sub-topics, no numbering needed
+%  \subsection{References Consulted}   ← ALWAYS close a section with this
+%
+%  STATUS MACROS (defined in main.tex)
+%  ------------------------------------
+%  \done{text}      teal   — finished, result is solid
+%  \todo{text}      red    — must do, possibly urgent
+%  \plan{text}      blue   — intended for this or next month
+%  \question{text}  orange — open question, revisit later
+% ============================================================
+
+% ============================================================
+% PART HEADING  ←  change number and name
+% ============================================================
+\part{Month N: MonthName YYYY}
+
+% ============================================================
+% OPENING OVERVIEW
+% ============================================================
+%  Write 1–3 paragraphs answering:
+%    • What is the big-picture goal this month?
+%    • What did you carry over from last month?
+%    • What open questions are you walking in with?
+%
+%  Then list concrete tasks with their status.
+
+\section*{Month Overview}
+
+[Big-picture goal for the month.  What are you trying to achieve or
+understand?  What open problems are you carrying over?]
+
+\subsection*{Task List}
+\begin{enumerate}
+    \item \todo{Short description of task — not yet started}
+    \item \done{Short description of task — completed}
+    \item \plan{Something you intend to start this month}
+    \item \question{An open question you want to answer by end of month}
+\end{enumerate}
+
+% ============================================================
+% SECTION 1 — FIRST TOPIC / PAPER / EXPERIMENT
+% ============================================================
+\section{\uline{[First Topic Title]}}
+
+%  Write enough detail that you could reconstruct your thinking
+%  in six months.  Good entries include:
+%    • Why you read/did this (motivation in one sentence)
+%    • The key idea or result, stated precisely
+%    • Any mathematical content you derived or verified
+%    • Your own take: what works, what is unclear, open questions
+
+[Motivation and context — why is this relevant to your research?]
+
+\subsection*{Key Ideas / Results}
+
+[Main technical content.  Use subsections freely.  Examples below.]
+
+\subsubsection*{Problem Setup}
+
+Let $\mathcal{G} = (\mathcal{N}, \mathcal{E})$ be a graph with $N$ nodes.
+We want to solve
+\begin{equation}
+    \min_{x \in \mathcal{X}} \; f(x, \xi)
+    \quad \text{subject to} \quad g(x) \leq 0
+    \label{eq:generic}
+\end{equation}
+where $\xi \in \Xi$ is an uncertain parameter.
+
+\subsubsection*{Main Result}
+
+\begin{theorem}[Name of theorem / paper reference]
+    State the theorem precisely, even if it is long.
+    Precision now saves confusion later.
+\end{theorem}
+
+\begin{remark}
+    Add your own interpretation here.  What does the theorem mean
+    for your problem?  Is an assumption too strong?
+\end{remark}
+
+\subsection*{My Derivation / Experiment}
+
+[Describe what you personally did: derived a sub-result, ran code,
+reproduced a proof step, etc.]
+
+% If there is a figure:
+% \begin{center}
+%     \includegraphics[width=0.8\textwidth]{figures/my_figure.png}
+%     \captionof{figure}{Caption.}
+%     \label{fig:my_figure}
+% \end{center}
+
+\subsection*{Open Questions / Next Steps}
+
+\begin{itemize}
+    \item \question{Is assumption X really necessary?}
+    \item \todo{Run experiment Y with larger network.}
+\end{itemize}
+
+\subsection{References Consulted}
+\begin{itemize}
+    \item Author, A.\ (Year). Title. \textit{Venue}.
+          \url{https://doi.org/...}
+\end{itemize}
+
+% ============================================================
+% SECTION 2 — SECOND TOPIC / PAPER / EXPERIMENT
+% ============================================================
+\section{\uline{[Second Topic Title]}}
+
+[Content following the same structure as Section 1.]
+
+\subsection{References Consulted}
+\begin{itemize}
+    \item
+\end{itemize}
+
+% ============================================================
+% SUPERVISOR / COLLABORATOR FEEDBACK
+% (add only if there was a meeting or email exchange)
+% ============================================================
+\section*{Supervisor / Collaborator Feedback}
+
+% Use the quote environment for email excerpts; keep them short.
+% Always follow with your own response / action items.
+
+\noindent\textbf{[Supervisor name]:}
+\begin{quote}\color{gray}
+    [Their comment or question, verbatim or paraphrased.]
+\end{quote}
+
+\noindent\textbf{My response / action:}
+\begin{quote}\color{gray}
+    [Your reply and what you plan to do with the feedback.]
+\end{quote}
+
+% ============================================================
+% MONTH CLOSING  — written at the END of the month
+% ============================================================
+\section*{End-of-Month Assessment}
+
+\subsection*{What Was Achieved}
+\begin{itemize}
+    \item \done{...}
+\end{itemize}
+
+\subsection*{What Was Not Done and Why}
+\begin{itemize}
+    \item \todo{... — ran out of time / blocked by ...}
+\end{itemize}
+
+\subsection*{Carry-Over to Next Month}
+\begin{itemize}
+    \item \plan{...}
+\end{itemize}
+
+% horizontal rule to visually separate months in the PDF
+\noindent\rule{\textwidth}{0.4pt}

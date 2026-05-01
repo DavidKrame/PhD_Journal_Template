@@ -1,0 +1,215 @@
+% ============================================================
+%  PhD RESEARCH JOURNAL — MAIN DOCUMENT
+%  ============================================================
+%  HOW THIS TEMPLATE WORKS
+%  -----------------------
+%  This file is the single entry point you compile (pdflatex/latexmk).
+%  Each month lives in its own file: months/January2026.tex, etc.
+%  Add a new month by:
+%    1. Copying months/_MonthTemplate.tex  →  months/February2026.tex
+%    2. Uncommenting (or adding) the corresponding \input line below.
+%
+%  PHILOSOPHY (keep it in mind when you write)
+%  -------------------------------------------
+%  • Detail over brevity — write enough that you can reconstruct your
+%    reasoning six months later without re-reading the paper.
+%  • But stay structured — one section per topic/paper/experiment,
+%    always ending with "References Consulted".
+%  • Use colour for status: \red{NOT DONE}, \blue{PLAN}, \green{DONE}.
+%  • Record email threads, supervisor feedback, and open questions
+%    inline — they are part of the research record.
+% ============================================================
+
+\documentclass[11pt]{report}
+
+% ============================================================
+% CHARACTER ENCODING AND FONTS
+% ============================================================
+\usepackage[utf8]{inputenc}
+
+% ============================================================
+% MATHEMATICS PACKAGES
+% ============================================================
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{multirow}
+
+% ============================================================
+% PAGE LAYOUT
+% ============================================================
+\usepackage{geometry}
+\geometry{margin=1in}   % Change to margin=0.5in for denser pages
+
+% ============================================================
+% GRAPHICS AND FIGURES
+% ============================================================
+\usepackage{caption}
+\usepackage{graphicx}
+\graphicspath{{figures/}}  % put all images in the figures/ folder
+\usepackage{tikz}
+
+% ============================================================
+% TABLES
+% ============================================================
+\usepackage{booktabs}
+
+% ============================================================
+% ALGORITHMS
+% ============================================================
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+% ============================================================
+% LISTS AND ENUMERATIONS
+% ============================================================
+\usepackage{enumitem}
+\usepackage[normalem]{ulem}   % \uline for section titles, \sout for strikethrough
+
+% ============================================================
+% COLOUR (for status markers)
+% ============================================================
+\usepackage{xcolor}
+% Convenience macros — use these consistently across all month files
+\newcommand{\done}[1]{\textcolor{teal}{\textbf{[DONE]} #1}}
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO]} #1}}
+\newcommand{\plan}[1]{\textcolor{blue}{\textbf{[PLAN]} #1}}
+\newcommand{\question}[1]{\textcolor{orange}{\textbf{[?]} \textit{#1}}}
+
+% ============================================================
+% HYPERLINKS (load last among formatting packages)
+% ============================================================
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue,
+}
+
+% ============================================================
+% THEOREM ENVIRONMENTS
+% ============================================================
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+\newtheorem{example}{Example}[section]
+
+% ============================================================
+% CUSTOM MATH OPERATORS
+% ============================================================
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\trace}{tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\range}{range}
+
+% ============================================================
+% DOCUMENT INFORMATION  ← fill in once
+% ============================================================
+\title{PhD Research Journal\\[0.4em]
+       \large Drafts, Summaries \& Notes (Organised by Month)}
+\author{Your Name}
+\date{\today}
+
+% ============================================================
+% DOCUMENT BEGINS
+% ============================================================
+\begin{document}
+
+\maketitle
+\tableofcontents
+
+% ============================================================
+%  MONTHLY FILES
+%  Uncomment each line as the month begins.
+%  The \part heading is written inside each monthly file.
+% ============================================================
+
+\input{months/November2025}   % Month I   — adjust to your own start month
+\input{months/December2025}   % Month II
+%\input{months/January2026}   % Month III
+%\input{months/February2026}  % Month IV
+%\input{months/March2026}     % Month V
+%\input{months/April2026}     % Month VI
+%\input{months/May2026}       % Month VII
+% ... keep adding months here
+
+% ============================================================
+% APPENDIX (optional — add material that is referenced
+%           across many months: proofs, derivations, data)
+% ============================================================
+\appendix
+\part{Appendix}
+
+\section{Mathematical Background}
+
+% Add cross-cutting derivations or proofs here.  Example entry:
+%
+% \subsection{Interior-Point Method — Barrier Formulation}
+% Given $\min f(x)$ s.t.\ $g(x)\le 0$, the barrier method solves
+% \[
+%   \min_{x} f(x) - \mu\sum_i \log(-g_i(x))
+% \]
+% with $\mu\to 0$.  The modified Newton system at each iteration is …
+
+[Optional supplementary material]
+
+% ============================================================
+\section{Notation and Conventions}
+
+Add or remove rows to match your own field.
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+\textbf{Symbol} & \textbf{Description} \\
+\midrule
+$\mathcal{G} = (\mathcal{N}, \mathcal{E})$ & Network graph (nodes, edges) \\
+$N, E$ & Number of nodes, edges \\
+$p, q$ & Active, reactive power \\
+$V_i, \theta_i$ & Voltage magnitude, angle at node $i$ \\
+$\xi$ & Uncertain parameters \\
+$\mathcal{U}, \Xi$ & Uncertainty set, uncertainty space \\
+$\boldsymbol{\lambda}, \boldsymbol{\mu}$ & Lagrange multipliers (dual variables) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ============================================================
+% COMPLETE BIBLIOGRAPHY
+% Use one shared bibliography for the whole journal, OR put a
+% small \begin{thebibliography} inside each month file.
+% Both approaches work; the shared one avoids duplicates.
+% ============================================================
+\chapter*{Complete Bibliography}
+\addcontentsline{toc}{chapter}{Complete Bibliography}
+
+\begin{thebibliography}{99}
+
+\bibitem{example1}
+Author, A.\ (Year).
+Title of work.
+\textit{Journal / Publisher}.
+\url{https://doi.org/...}
+
+\bibitem{example2}
+Author, B.\ (Year).
+Title of work.
+\textit{Journal / Publisher}.
+
+% Keep adding references here as you work through the months.
+
+\end{thebibliography}
+
+\end{document}

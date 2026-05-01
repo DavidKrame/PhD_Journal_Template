@@ -1,0 +1,245 @@
+% ============================================================
+%  MONTH II — December 2025
+%  ============================================================
+%  Second worked example.  Compare with November2025.tex to see
+%  how the pattern carries across months:
+%    • The overview references what was planned last month.
+%    • Sections grow naturally from the carry-over task list.
+%    • A figure is included using the figures/ folder.
+%    • The end-of-month assessment feeds directly into January.
+% ============================================================
+
+\part{Month II: December 2025}
+
+% ============================================================
+\section*{Month Overview}
+% ============================================================
+
+November established the basic OPF model and produced a first
+AC vs.\ DC comparison.  This month the focus shifts to two things:
+(1) testing the implementation on a larger network as requested by my
+supervisor, and (2) beginning the DRO literature to prepare for the
+research proposal.
+
+\subsection*{Task List}
+\begin{enumerate}
+    \item \done{Run the AC vs.\ DC comparison on an IEEE 33-bus
+          distribution network and analyse the failure-probability curve.}
+    \item \done{Read and summarise the Wasserstein-ball DRO framework
+          (Mohajerin Esfahani \& Kuhn, 2018).}
+    \item \plan{Draft the first version of the research proposal
+          (carry-over to January --- ran out of time).}
+    \item \question{Can the failure-probability model be made
+          non-stationary to reflect climate-driven trends?}
+\end{enumerate}
+
+% ============================================================
+\section{\uline{Failure-Probability Curves on the IEEE 33-Bus Network}}
+% ============================================================
+
+\noindent\textit{Why:} My supervisor pointed out in November that
+the DC approximation could behave differently on distribution-level
+networks (higher $R/X$ ratios, more radial topology).  This section
+documents the follow-up experiment.
+
+\subsection*{Network and Failure Model}
+
+The IEEE 33-bus system is a radial distribution feeder with 33 buses,
+32 branches, and total active load 3.715 MW.  Component failures are
+modelled as independent Bernoulli processes:
+\begin{align}
+    P(\text{line } \ell \text{ fails at time } t) &= p_\ell^{\text{fail}}(t) \\
+    P(\text{gen } g \text{ fails at time } t)     &= p_g^{\text{fail}}(t)
+\end{align}
+with time-varying probabilities following a \emph{monotonically
+decreasing} burn-in curve:
+\begin{equation}
+    p^{\text{fail}}(t) = p_{\infty} + (p_0 - p_{\infty})\,e^{-\alpha t}
+    \label{eq:failure_curve}
+\end{equation}
+where $p_0 = 0.85$ (initial failure rate), $p_{\infty} = 0.05$
+(steady state), and $\alpha = 0.035$ governs the decay rate.
+
+\subsection*{Results}
+
+Figure~\ref{fig:failure_curve} shows curve \eqref{eq:failure_curve}
+together with a $\pm 0.08$ confidence band representing empirical
+variability across 500 Monte Carlo trials.
+
+\begin{center}
+    \includegraphics[width=0.85\textwidth]{figures/failure_curve.png}
+    \captionof{figure}{Component failure probability as a function of
+    time step under the burn-in model \eqref{eq:failure_curve}.
+    The shaded band shows $\pm 0.08$ empirical variability over
+    500 Monte Carlo trials.  The curve converges to steady state
+    $p_\infty = 0.05$ by approximately $t = 80$.}
+    \label{fig:failure_curve}
+\end{center}
+
+Key findings:
+\begin{itemize}
+    \item \done{The AC--DC cost gap was significantly larger than on
+          the 6-bus network: up to $14\%$ during the high-failure
+          early phase, confirming the supervisor's concern.}
+    \item \done{DC-OPF sometimes declared feasibility even when the
+          AC solution was infeasible --- a dangerous overestimate of
+          system capability in a radial network.}
+    \item \todo{Investigate whether a penalty-based DC correction
+          (adding line-loss terms) closes the gap.}
+\end{itemize}
+
+\begin{remark}
+    The monotonically decreasing curve is a convenient benchmark but
+    is unrealistic for weather-driven events.
+    \question{What failure shape would better represent a storm front?
+    A unimodal bump?  A piece-wise stationary model?}
+\end{remark}
+
+\subsection{References Consulted}
+\begin{itemize}
+    \item Baran, M.\ E., \& Wu, F.\ F.\ (1989).
+          Network reconfiguration in distribution systems.
+          \textit{IEEE Transactions on Power Delivery}, 4(2), 1401--1407.
+    \item Pandapower IEEE network library:
+          \url{https://pandapower.readthedocs.io}
+\end{itemize}
+
+% ============================================================
+\section{\uline{Wasserstein-Ball DRO: Key Ideas and Tractability}}
+% ============================================================
+
+\noindent\textit{Why:} If I want to handle distributional uncertainty
+over failure probabilities or renewable outputs, DRO with a Wasserstein
+ambiguity set is the leading candidate.  This section summarises
+Mohajerin Esfahani \& Kuhn (2018).
+
+\subsection*{Setup}
+
+Let $\hat{P}_N = \frac{1}{N}\sum_{i=1}^N \delta_{\hat\xi_i}$ be the
+empirical distribution built from $N$ i.i.d.\ samples.
+The \emph{Wasserstein ball} of radius $\varepsilon$ around $\hat{P}_N$:
+\begin{equation}
+    \mathcal{B}_\varepsilon(\hat{P}_N)
+    = \bigl\{ Q \in \mathcal{M}(\Xi)
+      : \mathcal{W}_p(Q, \hat{P}_N) \le \varepsilon \bigr\}
+\end{equation}
+The DRO problem:
+\begin{equation}
+    \min_{x \in \mathcal{X}} \;
+    \sup_{Q \in \mathcal{B}_\varepsilon(\hat{P}_N)}
+    \mathbb{E}_Q[f(x,\xi)]
+    \label{eq:wass_dro}
+\end{equation}
+
+\subsection*{Main Tractability Result}
+
+\begin{theorem}[Mohajerin Esfahani \& Kuhn, 2018 --- informal]
+For $p=1$ and upper-semicontinuous $f(x,\cdot)$, the inner supremum
+in \eqref{eq:wass_dro} admits a finite-dimensional dual reformulation:
+\begin{equation}
+    \sup_{Q \in \mathcal{B}_\varepsilon}
+    \mathbb{E}_Q[f(x,\xi)]
+    = \min_{\lambda \ge 0}
+      \left\{
+        \lambda\varepsilon
+        + \frac{1}{N}\sum_{i=1}^N
+          \sup_{\xi \in \Xi}
+          \bigl[f(x,\xi) - \lambda\,c(\xi, \hat\xi_i)\bigr]
+      \right\}
+\end{equation}
+Under convexity/concavity structure on $f$ this inner problem
+is tractable.
+\end{theorem}
+
+\begin{remark}
+    The dual variable $\lambda$ is a Lipschitz constant for $f$
+    with respect to the ground metric $c$.  Intuitively, the adversary
+    may move each sample $\hat\xi_i$ by at most $\varepsilon$ in
+    transport cost.
+\end{remark}
+
+\subsection*{Finite-Sample Guarantees}
+
+With probability $\ge 1-\beta$, the true distribution $P^*$ lies
+inside $\mathcal{B}_{\varepsilon_N}(\hat{P}_N)$ for radius
+$\varepsilon_N = O(N^{-1/d})$ where $d$ is the ambient dimension.
+This gives \emph{out-of-sample} performance guarantees that SAA
+cannot provide without further assumptions.
+
+\subsection*{Connection to My Research}
+
+Mapping the framework to my problem:
+\begin{itemize}
+    \item $\xi$ = vector of component failure indicators at time $t$
+    \item $\hat\xi_1,\ldots,\hat\xi_N$ = historical failure records
+    \item $\varepsilon$ = calibrated from data or cross-validated
+    \item $f(x,\xi)$ = operational cost under dispatch $x$, failures $\xi$
+\end{itemize}
+\question{Under climate change, $P^*$ shifts over time.  Does the
+guarantee still hold if training data come from a different regime
+than the test period?  This is the distributional-shift question from
+November.}
+
+\subsection{References Consulted}
+\begin{itemize}
+    \item Mohajerin Esfahani, P., \& Kuhn, D.\ (2018).
+          Data-driven distributionally robust optimization using the
+          Wasserstein metric: Performance guarantees and tractable
+          reformulations.
+          \textit{Mathematical Programming}, 171(1--2), 115--166.
+    \item Kuhn, D., et al.\ (2019).
+          Wasserstein distributionally robust optimization: Theory and
+          applications in machine learning.
+          \textit{INFORMS TutORials in Operations Research}.
+\end{itemize}
+
+% ============================================================
+\section*{Supervisor / Collaborator Feedback}
+% ============================================================
+
+\noindent\textbf{Supervisor A:}
+\begin{quote}\color{gray}
+    Good.  The 14\% gap on the 33-bus network is significant and worth
+    highlighting in the proposal.  For the DRO section: make sure you
+    understand \emph{why} the dual reformulation is tractable for your
+    specific loss structure before committing to Wasserstein.  Some loss
+    functions lead to inner problems that are still intractable after
+    dualisation.
+\end{quote}
+
+\noindent\textbf{My response / action:}
+\begin{quote}\color{gray}
+    Understood.  \plan{In January I will work through a concrete small
+    example --- computing the dual reformulation explicitly for a simple
+    piecewise-linear $f$ --- to verify the tractability conditions hold
+    for my setting.}
+\end{quote}
+
+% ============================================================
+\section*{End-of-Month Assessment}
+% ============================================================
+
+\subsection*{What Was Achieved}
+\begin{itemize}
+    \item \done{IEEE 33-bus experiment completed; failure curve
+          produced (Figure~\ref{fig:failure_curve}).}
+    \item \done{Wasserstein DRO summary written; main tractability
+          result understood at a high level.}
+\end{itemize}
+
+\subsection*{What Was Not Done and Why}
+\begin{itemize}
+    \item \todo{Research proposal first draft --- holiday break and
+          the 33-bus experiment ran over schedule.}
+\end{itemize}
+
+\subsection*{Carry-Over to Next Month}
+\begin{itemize}
+    \item \plan{Work through a concrete tractability example for DRO
+          (per supervisor feedback).}
+    \item \plan{Draft the research proposal --- now top priority.}
+    \item \plan{Explore non-stationary failure models for the
+          climate-change question raised this month.}
+\end{itemize}
+
+\noindent\rule{\textwidth}{0.4pt}

@@ -1,0 +1,238 @@
+% ============================================================
+%  MONTH I — November 2025
+%  ============================================================
+%  This file is a *worked example* of how to fill in a month.
+%  It demonstrates every structural pattern used in this template:
+%    • Opening overview with task list
+%    • A reading/theory section with maths and remarks
+%    • An implementation/experiment section with a results note
+%    • A supervisor-feedback section with email exchange
+%    • An end-of-month assessment
+%  Delete or adapt this content once you start your own entries.
+% ============================================================
+
+\part{Month I: November 2025}
+
+% ============================================================
+\section*{Month Overview}
+% ============================================================
+
+This first month is about building foundations.  The goal is to
+understand the landscape of the research area well enough to identify
+where my own project fits, and to produce a first working implementation
+to gain intuition.
+
+\subsection*{Task List}
+\begin{enumerate}
+    \item \done{Read the 50-years survey on power-systems optimisation
+          (Kaya et al., 2025) and write a structured summary.}
+    \item \done{Implement a small AC-OPF vs.\ DC-OPF comparison in
+          Python/Pandapower.}
+    \item \plan{Start reading about uncertainty representations
+          (stochastic, robust, distributionally robust).}
+    \item \question{What is the right baseline for evaluating a new
+          method on the economic-dispatch problem?}
+\end{enumerate}
+
+% ============================================================
+\section{\uline{Overview: Evolution and Current State of the Field}}
+% ============================================================
+
+\noindent\textit{Why:} Before diving into a specific problem, it is
+important to understand where it comes from and what tools already exist.
+
+\subsection*{Historical Arc}
+
+From 1970 to 1990 the field operated under a \emph{centralised}
+paradigm: one operator, complete information, Linear Programming (LP)
+as the main tool.  Post-1990, liberalised markets and renewable-energy
+integration forced a shift toward richer models that handle:
+\begin{enumerate}[label=(\roman*)]
+    \item Discrete decisions (unit commitment)
+    \item Nonlinear constraints (AC power flow)
+    \item Stochastic parameters (wind, solar, demand)
+    \item Decentralised structures (multiple agents)
+\end{enumerate}
+Mixed-Integer Linear/Nonlinear Programming (MILP/MINLP) are now
+standard, supplemented by stochastic, robust, and distributionally
+robust optimisation.
+
+\subsection*{Three Approaches to Uncertainty}
+
+Let $\xi \in \Xi$ denote uncertain parameters.  The three dominant
+paradigms are:
+
+\paragraph{Stochastic Optimisation.}
+Assume $\xi \sim P$ known.  Minimise expected cost:
+\begin{equation}
+    \min_{\mathbf{x}} \; \mathbb{E}_P[f(\mathbf{x},\xi)]
+    \quad \text{s.t.} \quad g(\mathbf{x},\xi) \le 0 \;\; \text{a.s.}
+\end{equation}
+
+\paragraph{Robust Optimisation.}
+Assume $\xi \in \mathcal{U}$ (an uncertainty set).  Worst-case guarantee:
+\begin{equation}
+    \min_{\mathbf{x}} \max_{\xi \in \mathcal{U}} f(\mathbf{x},\xi)
+    \quad \text{s.t.} \quad g(\mathbf{x},\xi) \le 0 \;\;
+    \forall\, \xi \in \mathcal{U}
+\end{equation}
+
+\paragraph{Distributionally Robust Optimisation (DRO).}
+Assume $P$ belongs to an ambiguity set $\mathcal{P}$:
+\begin{equation}
+    \min_{\mathbf{x}} \sup_{P \in \mathcal{P}} \mathbb{E}_P[f(\mathbf{x},\xi)]
+\end{equation}
+
+\begin{remark}
+    DRO interpolates between the two extremes: it reduces to stochastic
+    optimisation when $|\mathcal{P}|=1$ and to robust optimisation when
+    $\mathcal{P}$ contains all distributions supported on $\mathcal{U}$.
+    The choice of $\mathcal{P}$ (moment-based, Wasserstein ball, \ldots)
+    is a modelling decision with significant practical consequences.
+\end{remark}
+
+\subsection*{Open Questions from This Section}
+\begin{itemize}
+    \item \question{When is DRO actually better than SAA in practice on
+          power-system benchmarks?}
+    \item \question{How does distributional shift (non-stationarity of
+          weather) interact with Wasserstein-ball DRO?}
+\end{itemize}
+
+\subsection{References Consulted}
+\begin{itemize}
+    \item Roald, L.\ A., et al.\ (2023).
+          Power systems optimisation under uncertainty: A review.
+          \textit{Electric Power Systems Research}.
+    \item Kaya, A., Conejo, A.\ J., \& Rebennack, S.\ (2025).
+          Fifty years of power systems optimisation.
+          \textit{European Journal of Operational Research}.
+\end{itemize}
+
+% ============================================================
+\section{\uline{OPF Foundations and DC Approximation}}
+% ============================================================
+
+\noindent\textit{Why:} The Optimal Power Flow (OPF) problem is the
+core model underlying my research.  Understanding both the exact (AC)
+and approximate (DC) formulations — and the gap between them — is
+essential before adding uncertainty.
+
+\subsection*{The Economic Dispatch Problem (AC-OPF)}
+
+Consider a power network $\mathcal{G}=(\mathcal{N},\mathcal{E})$ with
+$N$ buses and $E$ lines.  The AC-OPF seeks generation schedules
+$(\mathbf{p}^G, \mathbf{q}^G)$ and voltage profiles $(\mathbf{V},
+\boldsymbol{\theta})$ that solve:
+\begin{equation}
+\begin{aligned}
+    \min \; & \sum_{g \in \mathcal{G}} C_g(p_g^G) \\
+    \text{s.t.} \; & \text{nonlinear power-flow equations at every bus}\\
+                   & p_g^{\min} \le p_g^G \le p_g^{\max},\;
+                     q_g^{\min} \le q_g^G \le q_g^{\max} \\
+                   & V_i^{\min} \le V_i \le V_i^{\max},\;
+                     |S_{ij}| \le S_{ij}^{\max}
+\end{aligned}
+\end{equation}
+This is a \emph{nonconvex nonlinear program} — computationally hard in
+general.
+
+\subsection*{DC Approximation}
+
+Under four standard assumptions (small angles, flat voltage profile,
+negligible resistance, decoupled reactive power), the active-power flow
+on line $(i,j)$ simplifies to $P_{ij} \approx B_{ij}(\theta_i-\theta_j)$,
+and AC-OPF becomes a \emph{linear program}:
+\begin{equation}
+\begin{aligned}
+    \min_{\mathbf{p}^G, \boldsymbol{\theta}} \; &
+        \sum_{g \in \mathcal{G}} c_{1,g} p_g^G \\
+    \text{s.t.} \; &
+        \sum_{g \in \mathcal{G}_i} p_g^G - p_i^L
+        = \sum_{j \in \mathcal{N}_i} B_{ij}(\theta_i - \theta_j)
+        \;\; \forall i \\
+    & p_g^{\min} \le p_g^G \le p_g^{\max} \\
+    & |B_{ij}(\theta_i - \theta_j)| \le P_{ij}^{\max},\;
+      \theta_{\text{slack}}=0
+\end{aligned}
+\end{equation}
+The DC model is computationally efficient and widely used in markets,
+but sacrifices voltage, reactive power, and loss accuracy.
+
+\subsection*{Implementation Note}
+
+I implemented a comparative AC-OPF vs.\ DC-OPF simulation on a small
+6-bus test network using Pandapower (see \texttt{compare\_opf.py}).
+Key findings:
+\begin{itemize}
+    \item \done{Cost gap between AC and DC dispatch was $< 2\%$ under
+          normal conditions but rose to $> 8\%$ during line contingencies.}
+    \item \done{DC-OPF converged in every scenario; AC-OPF failed to
+          converge in $\approx 12\%$ of heavily stressed cases.}
+\end{itemize}
+
+% Uncomment once you have the figure:
+% \begin{center}
+%     \includegraphics[width=0.85\textwidth]{figures/ac_dc_comparison.png}
+%     \captionof{figure}{AC-OPF vs.\ DC-OPF cost and convergence
+%     comparison over 500 stochastic scenarios.}
+%     \label{fig:ac_dc}
+% \end{center}
+
+\begin{remark}
+    The $12\%$ non-convergence rate is higher than I expected and
+    suggests that relying on AC-OPF inside a stochastic loop could be
+    fragile.  Investigate SDP relaxations as a fallback.
+    \question{Is there a warm-starting strategy that reduces AC failures?}
+\end{remark}
+
+\subsection{References Consulted}
+\begin{itemize}
+    \item Pandapower documentation: \url{https://pandapower.readthedocs.io}
+    \item Brown, T., Hörsch, J., \& Schlachtberger, D.\ (2018).
+          PyPSA: Python for Power System Analysis.
+          \textit{Journal of Open Research Software}, 6(1), 4.
+\end{itemize}
+
+% ============================================================
+\section*{Supervisor / Collaborator Feedback}
+% ============================================================
+
+\noindent\textbf{Supervisor A:}
+\begin{quote}\color{gray}
+    The comparison between AC and DC is a good starting point, but make
+    sure you understand the DC approximation's failure modes on
+    distribution-level networks before generalising.
+\end{quote}
+
+\noindent\textbf{My response / action:}
+\begin{quote}\color{gray}
+    Agreed.  I will add a test on an IEEE 33-bus distribution network
+    next month to see whether the gap widens.  \plan{Schedule: first
+    week of December.}
+\end{quote}
+
+% ============================================================
+\section*{End-of-Month Assessment}
+% ============================================================
+
+\subsection*{What Was Achieved}
+\begin{itemize}
+    \item \done{Literature survey summary written (Section 1).}
+    \item \done{AC vs.\ DC implementation running and producing figures.}
+\end{itemize}
+
+\subsection*{What Was Not Done and Why}
+\begin{itemize}
+    \item \todo{Uncertainty-representation reading — postponed to
+          December; implementation took longer than expected.}
+\end{itemize}
+
+\subsection*{Carry-Over to Next Month}
+\begin{itemize}
+    \item \plan{Read and summarise the DRO/Wasserstein literature.}
+    \item \plan{Test on IEEE 33-bus network (per supervisor feedback).}
+    \item \plan{Start drafting research questions for the proposal.}
+\end{itemize}
+
+\noindent\rule{\textwidth}{0.4pt}
